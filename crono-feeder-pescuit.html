@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Crono Feeder – Pescuit</title>
+  <style>
+    :root{--bg:#0b1220;--card:#111827;--soft:#182233;--line:rgba(255,255,255,.08);--text:#f8fafc;--muted:#9fb0c5;--green:#b7d94b;--blue:#4f8cff;--red:#ef4444;--orange:#f59e0b;--shadow:0 18px 40px rgba(0,0,0,.32)}
+    *{box-sizing:border-box}html,body{height:100%}
+    body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#09101d 0%, #0b1220 100%);color:var(--text)}
+    .app{max-width:760px;margin:0 auto;min-height:100vh;padding:14px 14px 90px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding:14px 16px;border-radius:24px;background:rgba(17,24,39,.82);border:1px solid var(--line);box-shadow:var(--shadow);position:sticky;top:0;backdrop-filter:blur(10px);z-index:20}
+    .brand{display:flex;gap:12px;align-items:center}.logo{width:48px;height:48px;border-radius:18px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:white}
+    h1,h2,h3,p{margin:0}.title{font-size:1.15rem;font-weight:900}.sub{font-size:.85rem;color:var(--muted);margin-top:4px}
+    .btn{min-height:48px;border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:18px;padding:0 16px;font-weight:800;cursor:pointer}
+    .btn.primary{background:linear-gradient(135deg,#3b82f6,#2563eb);border:0}.btn.green{background:rgba(183,217,75,.15);color:#d8f08d}.btn.red{background:rgba(239,68,68,.14);color:#ffb4b4}.btn.orange{background:rgba(245,158,11,.15);color:#ffd188}.btn.block{width:100%}
+    .grid{display:grid;gap:14px}.card{background:linear-gradient(180deg,var(--card),#0e1727);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:16px}
+    .display{border-radius:28px;padding:18px;background:linear-gradient(180deg,#d9dde0,#bcc3ca);color:#1f2937;border:1px solid rgba(255,255,255,.14)}
+    .display-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:end}.left-mini{display:grid;gap:12px}.mini-label{font-size:.9rem;opacity:.7;font-weight:700}.mini-value{font-size:2rem;font-weight:300;font-variant-numeric:tabular-nums}.main-time{font-size:4rem;line-height:.95;font-weight:300;text-align:right;font-variant-numeric:tabular-nums}
+    .under{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.under-box{padding:10px 12px;border-radius:16px;background:rgba(0,0,0,.08)}.under-box .l{font-size:.8rem;opacity:.7;font-weight:700}.under-box .v{font-size:2rem;font-weight:300;font-variant-numeric:tabular-nums}
+    .action-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.section-title{font-size:1rem;font-weight:900}
+    .muted{color:var(--muted)}.alarm-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end}
+    .input{width:100%;min-height:48px;border-radius:18px;border:1px solid var(--line);background:var(--soft);color:var(--text);padding:12px 14px;font-size:1rem;outline:none}
+    .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kpi{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:14px}.kpi .l{font-size:.78rem;color:var(--muted);margin-bottom:6px}.kpi .v{font-size:1.8rem;font-weight:900;font-variant-numeric:tabular-nums}
+    .capture-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}.log{display:grid;gap:10px;margin-top:12px}
+    .entry{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:12px}
+    .badge{min-width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:rgba(183,217,75,.16);color:#d8f08d;font-weight:900}
+    .entry-title{font-weight:800}.entry-sub{font-size:.8rem;color:var(--muted);margin-top:3px}.empty{text-align:center;color:var(--muted);padding:18px;border:1px dashed var(--line);border-radius:18px}
+    .toast-wrap{position:fixed;left:12px;right:12px;bottom:12px;display:grid;gap:8px;z-index:50;pointer-events:none;max-width:760px;margin:auto}
+    .toast{pointer-events:auto;padding:14px 16px;border-radius:18px;background:rgba(17,24,39,.95);border:1px solid var(--line);box-shadow:var(--shadow)}
+    .footer-actions{position:fixed;left:0;right:0;bottom:0;background:rgba(11,18,32,.92);border-top:1px solid var(--line);backdrop-filter:blur(10px);padding:10px 12px}
+    .footer-actions .inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width:640px){.display-grid{grid-template-columns:1fr}.main-time{text-align:left;font-size:3.4rem}.alarm-row,.capture-row{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="logo">🎣</div>
+        <div>
+          <div class="title">Crono Feeder</div>
+          <div class="sub">Cronometru • Alarmă • Contor pești • Greutate totală</div>
+        </div>
+      </div>
+      <button id="resetAllBtn" class="btn red">Reset</button>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Panou principal</div>
+            <div class="sub">Totul într-un singur ecran, optimizat pentru telefon</div>
+          </div>
+        </div>
+
+        <div class="display">
+          <div class="display-grid">
+            <div class="left-mini">
+              <div><div class="mini-label">Ora curentă</div><div id="clockNow" class="mini-value">--:--:--</div></div>
+              <div><div class="mini-label">Alarmă</div><div id="alarmStatus" class="mini-value" style="font-size:1.5rem;">Oprită</div></div>
+            </div>
+            <div>
+              <div class="mini-label" style="text-align:right;">Cronometru</div>
+              <div id="stopwatch" class="main-time">00:00:00</div>
+            </div>
+          </div>
+          <div class="under">
+            <div class="under-box"><div class="l">PEȘTI</div><div id="fishCountBig" class="v">0</div></div>
+            <div class="under-box"><div class="l">TOTAL KG</div><div id="weightTotalBig" class="v">0.00</div></div>
+          </div>
+        </div>
+
+        <div class="action-row" style="margin-top:12px;">
+          <button id="startBtn" class="btn green">Start</button>
+          <button id="pauseBtn" class="btn orange">Pauză</button>
+          <button id="resetTimerBtn" class="btn red">Reset timp</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="section-head">
+          <div><div class="section-title">Alarmă</div><div class="sub">Setezi ora și primești alertă sonoră + vibrație</div></div>
+        </div>
+        <div class="alarm-row">
+          <div><label class="muted" for="alarmInput">Ora alarmei</label><input id="alarmInput" class="input" type="time" /></div>
+          <button id="setAlarmBtn" class="btn primary">Setează</button>
+          <button id="clearAlarmBtn" class="btn red">Șterge</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="section-head">
+          <div><div class="section-title">Capturi</div><div class="sub">Adaugi rapid fiecare pește și urmărești totalul</div></div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="l">Număr pești</div><div id="fishCount" class="v">0</div></div>
+          <div class="kpi"><div class="l">Greutate totală</div><div id="weightTotal" class="v">0.00</div></div>
+          <div class="kpi"><div class="l">Medie / pește</div><div id="avgWeight" class="v">0.00</div></div>
+        </div>
+
+        <div class="capture-row" style="margin-top:12px;">
+          <div><label class="muted" for="weightInput">Greutate pește (kg)</label><input id="weightInput" class="input" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Ex: 2.35" /></div>
+          <div><label class="muted" for="noteInput">Notiță scurtă</label><input id="noteInput" class="input" type="text" placeholder="Ex: crap / stand 4" /></div>
+          <button id="addCatchBtn" class="btn primary" style="align-self:end;">+ Adaugă</button>
+        </div>
+
+        <div id="log" class="log"></div>
+      </article>
+    </section>
+  </div>
+
+  <div class="footer-actions">
+    <div class="inner">
+      <button id="minusFishBtn" class="btn red block">-1 pește</button>
+      <button id="exportBtn" class="btn block">Export capturi</button>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    const STORAGE_KEY = 'crono_feeder_app_v1';
+    const state = loadState();
+    let stopwatchInterval = null, clockInterval = null, alarmInterval = null;
+
+    const el = {
+      clockNow: document.getElementById('clockNow'),
+      alarmStatus: document.getElementById('alarmStatus'),
+      stopwatch: document.getElementById('stopwatch'),
+      startBtn: document.getElementById('startBtn'),
+      pauseBtn: document.getElementById('pauseBtn'),
+      resetTimerBtn: document.getElementById('resetTimerBtn'),
+      alarmInput: document.getElementById('alarmInput'),
+      setAlarmBtn: document.getElementById('setAlarmBtn'),
+      clearAlarmBtn: document.getElementById('clearAlarmBtn'),
+      fishCount: document.getElementById('fishCount'),
+      weightTotal: document.getElementById('weightTotal'),
+      avgWeight: document.getElementById('avgWeight'),
+      fishCountBig: document.getElementById('fishCountBig'),
+      weightTotalBig: document.getElementById('weightTotalBig'),
+      weightInput: document.getElementById('weightInput'),
+      noteInput: document.getElementById('noteInput'),
+      addCatchBtn: document.getElementById('addCatchBtn'),
+      log: document.getElementById('log'),
+      minusFishBtn: document.getElementById('minusFishBtn'),
+      exportBtn: document.getElementById('exportBtn'),
+      resetAllBtn: document.getElementById('resetAllBtn'),
+      toastWrap: document.getElementById('toastWrap')
+    };
+
+    function defaultState(){ return { stopwatchMs:0, running:false, startedAt:null, alarmTime:'', captures:[] }; }
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, captures: Array.isArray(parsed.captures) ? parsed.captures : [] };
+      }catch(e){ return defaultState(); }
+    }
+    function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function formatTime(ms){
+      const total = Math.floor(ms / 1000), h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+      return [h,m,s].map(v => String(v).padStart(2,'0')).join(':');
+    }
+    function nowClock(){ return new Date().toLocaleTimeString('ro-RO', {hour12:false}); }
+    function escapeHtml(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    function render(){
+      const currentMs = state.running && state.startedAt ? state.stopwatchMs + (Date.now() - state.startedAt) : state.stopwatchMs;
+      el.stopwatch.textContent = formatTime(currentMs);
+      el.clockNow.textContent = nowClock();
+      el.alarmStatus.textContent = state.alarmTime ? `Setată la ${state.alarmTime}` : 'Oprită';
+      el.alarmInput.value = state.alarmTime || '';
+
+      const fishCount = state.captures.length;
+      const totalWeight = state.captures.reduce((s, c) => s + Number(c.weight || 0), 0);
+      const avg = fishCount ? totalWeight / fishCount : 0;
+
+      el.fishCount.textContent = fishCount;
+      el.fishCountBig.textContent = fishCount;
+      el.weightTotal.textContent = totalWeight.toFixed(2);
+      el.weightTotalBig.textContent = totalWeight.toFixed(2);
+      el.avgWeight.textContent = avg.toFixed(2);
+
+      if(!state.captures.length){
+        el.log.innerHTML = '<div class="empty">Nu ai capturi înregistrate încă.</div>';
+      } else {
+        el.log.innerHTML = state.captures.slice().reverse().map((c, idx) => `
+          <div class="entry">
+            <div class="badge">${state.captures.length - idx}</div>
+            <div>
+              <div class="entry-title">${Number(c.weight).toFixed(2)} kg</div>
+              <div class="entry-sub">${c.note ? escapeHtml(c.note) + ' • ' : ''}${escapeHtml(c.time)}</div>
+            </div>
+            <button class="btn red" onclick="removeCatch('${c.id}')">Șterge</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function showToast(text){
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = text;
+      el.toastWrap.appendChild(t);
+      setTimeout(() => t.remove(), 2600);
+    }
+
+    function beep(){
+      try{
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 500);
+      }catch(e){}
+      if(navigator.vibrate) navigator.vibrate([300,120,300]);
+    }
+
+    function startStopwatch(){
+      if(state.running) return;
+      state.running = true;
+      state.startedAt = Date.now();
+      saveState(); render(); showToast('▶️ Cronometru pornit');
+    }
+    function pauseStopwatch(){
+      if(!state.running) return;
+      state.stopwatchMs += Date.now() - state.startedAt;
+      state.running = false;
+      state.startedAt = null;
+      saveState(); render(); showToast('⏸️ Cronometru pus pe pauză');
+    }
+    function resetStopwatch(){
+      state.stopwatchMs = 0; state.running = false; state.startedAt = null;
+      saveState(); render(); showToast('🔄 Cronometru resetat');
+    }
+    function setAlarm(){
+      const value = el.alarmInput.value;
+      if(!value) return showToast('⚠️ Alege mai întâi o oră pentru alarmă');
+      state.alarmTime = value; saveState(); render(); showToast(`⏰ Alarmă setată la ${value}`);
+    }
+    function clearAlarm(){ state.alarmTime = ''; saveState(); render(); showToast('🧹 Alarmă ștearsă'); }
+    function checkAlarm(){
+      if(!state.alarmTime) return;
+      const d = new Date();
+      const current = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      if(current === state.alarmTime){
+        beep(); showToast(`⏰ Alarmă! Este ${state.alarmTime}`);
+        state.alarmTime = ''; saveState(); render();
+      }
+    }
+
+    function addCatch(){
+      const weight = Number(el.weightInput.value);
+      const note = el.noteInput.value.trim();
+      if(!weight || weight <= 0) return showToast('⚠️ Introdu o greutate validă');
+      state.captures.push({ id:'id_' + Math.random().toString(36).slice(2), weight, note, time:new Date().toLocaleTimeString('ro-RO',{hour12:false}) });
+      el.weightInput.value = ''; el.noteInput.value = '';
+      saveState(); render(); showToast(`🎣 Pește adăugat: ${weight.toFixed(2)} kg`);
+    }
+    window.removeCatch = function(id){
+      state.captures = state.captures.filter(c => c.id !== id);
+      saveState(); render(); showToast('🗑️ Captură ștearsă');
+    }
+    function removeLastFish(){
+      if(!state.captures.length) return showToast('⚠️ Nu există capturi de șters');
+      state.captures.pop(); saveState(); render(); showToast('➖ Ultima captură a fost ștearsă');
+    }
+    function exportCaptures(){
+      if(!state.captures.length) return showToast('⚠️ Nu există capturi pentru export');
+      const total = state.captures.reduce((s,c) => s + Number(c.weight || 0), 0);
+      const lines = ['Crono Feeder - Export capturi','',`Număr pești: ${state.captures.length}`,`Greutate totală: ${total.toFixed(2)} kg}`,'',...state.captures.map((c,i)=>`${i+1}. ${Number(c.weight).toFixed(2)} kg | ${c.note || '-'} | ${c.time}`)];
+      const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'capturi-feeder.txt'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+      showToast('📄 Export realizat');
+    }
+    function resetAll(){
+      if(!confirm('Resetezi complet cronometru, alarmă și toate capturile?')) return;
+      const fresh = defaultState();
+      Object.keys(state).forEach(k => delete state[k]);
+      Object.assign(state, fresh);
+      saveState(); render(); showToast('🧹 Totul a fost resetat');
+    }
+
+    el.startBtn.addEventListener('click', startStopwatch);
+    el.pauseBtn.addEventListener('click', pauseStopwatch);
+    el.resetTimerBtn.addEventListener('click', resetStopwatch);
+    el.setAlarmBtn.addEventListener('click', setAlarm);
+    el.clearAlarmBtn.addEventListener('click', clearAlarm);
+    el.addCatchBtn.addEventListener('click', addCatch);
+    el.minusFishBtn.addEventListener('click', removeLastFish);
+    el.exportBtn.addEventListener('click', exportCaptures);
+    el.resetAllBtn.addEventListener('click', resetAll);
+    el.weightInput.addEventListener('keydown', e => { if(e.key === 'Enter') addCatch(); });
+
+    stopwatchInterval = setInterval(render, 250);
+    clockInterval = setInterval(render, 1000);
+    alarmInterval = setInterval(checkAlarm, 1000);
+    render();
+  </script>
+</body>
+</html>
